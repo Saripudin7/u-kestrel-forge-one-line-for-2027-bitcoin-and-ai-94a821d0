@@ -50,19 +50,25 @@ def validate(entry):
             raise ValueError("entry must mention %r" % word)
 
 
-def main():
-    validate(ENTRY)
-    output_dir = os.environ.get("MAKEFUN_OUTPUT", "/output")
+def write_entry(entry, output_dir):
+    """Write the validated entry and verify the file matches it byte for byte."""
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, OUTPUT_FILENAME)
-    data = ENTRY.encode("utf-8")
+    data = entry.encode("utf-8")
     with open(path, "wb") as handle:
         handle.write(data)
     with open(path, "rb") as handle:
         written = handle.read()
     if written != data:
         raise RuntimeError("written file does not match the validated entry")
-    print("wrote %s (%d bytes, %d characters)" % (path, len(data), len(ENTRY)))
+    return path, len(data)
+
+
+def main():
+    validate(ENTRY)
+    output_dir = os.environ.get("MAKEFUN_OUTPUT", "/output")
+    path, size = write_entry(ENTRY, output_dir)
+    print("wrote %s (%d bytes, %d characters)" % (path, size, len(ENTRY)))
     return 0
 
 
